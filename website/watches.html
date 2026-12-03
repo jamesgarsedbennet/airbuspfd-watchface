@@ -99,6 +99,54 @@
     .page-note a { color: var(--sky-2); }
     .social-btns { margin-top: 16px; }
 
+    .info-row { margin: 8px 0 0; }
+    .info-row .btn { width: 100%; font-size: 14px; color: #e8f1f8; border: 1px solid var(--line); background: transparent; }
+    .info-row .btn:hover { border-color: var(--sky); }
+
+    .modal { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 12px; }
+    .modal[hidden] { display: none; }
+    .modal-scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.72); }
+    .modal-dialog {
+      position: relative;
+      z-index: 1;
+      width: min(1000px, 96vw);
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      background: #0a1824;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.55);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px 12px 18px;
+      border-bottom: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+    .modal-head h2 { margin: 0; font-size: 16px; letter-spacing: .2px; }
+    .modal-close {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close:hover { background: rgba(58,160,232,.16); }
+    .modal-body { overflow: auto; -webkit-overflow-scrolling: touch; padding: 12px; }
+    .modal-body img { display: block; width: 100%; max-width: min(1000px, 96vw); height: auto; background: #071018; border-radius: 8px; }
+
     @media (max-width: 620px) {
       header { grid-template-columns: auto 1fr; }
       .nav { grid-column: 1 / -1; justify-content: flex-start; }
@@ -135,6 +183,10 @@
 
       <div class="stage">
         <img id="watchImg" src="watches/epix2.webp" alt="Airbus PFD watch face on a Garmin epix Gen 2" />
+      </div>
+
+      <div class="info-row">
+        <button type="button" class="btn ghost" id="infoBtn" aria-haspopup="dialog" aria-controls="infoModal">Info: what each element shows</button>
       </div>
 
       <div class="picker">
@@ -201,6 +253,19 @@
         <a href="https://github.com/jamesgarsedbennet/airbuspfd-watchface" target="_blank" rel="noopener">Source on GitHub</a>
       </p>
     </section>
+
+    <div id="infoModal" class="modal" hidden>
+      <div class="modal-scrim" data-close="1"></div>
+      <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="infoTitle" tabindex="-1">
+        <div class="modal-head">
+          <h2 id="infoTitle">What each element shows</h2>
+          <button type="button" class="modal-close" id="infoClose" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <img id="infoImg" alt="Blueprint of the Airbus PFD watch face, labelled with what each element shows: time, battery, steps, heart-rate and altitude tapes, date, wind, temperature, QNH, Body Battery, and which parts are live data or decoration." width="1000" height="909">
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -275,6 +340,70 @@
 
     select.addEventListener("change", () => show(select.value));
     show(MODELS[0].id);
+
+    (function () {
+      const btn = document.getElementById("infoBtn");
+      const modal = document.getElementById("infoModal");
+      const dialog = modal.querySelector(".modal-dialog");
+      const closeBtn = document.getElementById("infoClose");
+      const img = document.getElementById("infoImg");
+      const mq = window.matchMedia("(max-width: 699px)");
+      const SRC = {
+        desktop: "schematic/airbuspfd-schematic.svg",
+        mobile: "schematic/airbuspfd-schematic-mobile.svg"
+      };
+      let lastActive = null;
+
+      function srcFor() { return mq.matches ? SRC.mobile : SRC.desktop; }
+
+      function loadImg() {
+        const s = srcFor();
+        if (img.getAttribute("src") !== s) {
+          img.alt = img.alt; // keep
+          if (mq.matches) { img.width = 390; img.height = 1866; }
+          else { img.width = 1000; img.height = 909; }
+          img.src = s;
+        }
+      }
+
+      function focusables() {
+        return [closeBtn].filter(el => !el.disabled);
+      }
+
+      function open() {
+        lastActive = document.activeElement;
+        loadImg();
+        modal.hidden = false;
+        document.body.style.overflow = "hidden";
+        closeBtn.focus();
+      }
+
+      function close() {
+        if (modal.hidden) return;
+        modal.hidden = true;
+        document.body.style.overflow = "";
+        const back = (lastActive && lastActive !== document.body && document.contains(lastActive) && typeof lastActive.focus === "function") ? lastActive : btn;
+        back.focus();
+      }
+
+      btn.addEventListener("click", open);
+      closeBtn.addEventListener("click", close);
+      modal.addEventListener("click", (e) => { if (e.target.dataset.close) close(); });
+      document.addEventListener("keydown", (e) => {
+        if (modal.hidden) return;
+        if (e.key === "Escape") { e.preventDefault(); close(); return; }
+        if (e.key === "Tab") {
+          const list = focusables();
+          if (!list.length) return;
+          const first = list[0], last = list[list.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+          else if (!dialog.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+        }
+      });
+      if (mq.addEventListener) mq.addEventListener("change", () => { if (!modal.hidden) loadImg(); });
+      else if (mq.addListener) mq.addListener(() => { if (!modal.hidden) loadImg(); });
+    })();
   </script>
 </body>
 </html>
