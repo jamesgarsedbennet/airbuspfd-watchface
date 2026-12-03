@@ -193,11 +193,11 @@
   <script>
     // Add a model here once its build exists. Set file to null for "coming soon".
     const MODELS = [
-      { id: "epix2",        name: "epix Gen 2 (47mm)",      screen: "416 × 416", img: "watches/epix2.webp",        file: "downloads/AirbusPFD-epix2.prg" },
-      { id: "epix2pro47mm", name: "epix Pro (Gen 2) 47mm",  screen: "416 × 416", img: "watches/epix2pro47mm.webp", file: "downloads/AirbusPFD-epix2pro47mm.prg" },
-      { id: "epix2pro42mm", name: "epix Pro (Gen 2) 42mm",  screen: "390 × 390", img: "watches/epix2pro42mm.webp", file: "downloads/AirbusPFD-epix2pro42mm.prg" },
-      { id: "epix2pro51mm", name: "epix Pro (Gen 2) 51mm",  screen: "454 × 454", img: "watches/epix2pro51mm.webp", file: "downloads/AirbusPFD-epix2pro51mm.prg" },
-      { id: "fenix847mm",   name: "fēnix 8 AMOLED 47/51mm", screen: "454 × 454", img: "watches/fenix847mm.webp",   file: "downloads/AirbusPFD-fenix847mm.prg" },
+      { id: "epix2",        name: "epix Gen 2 (47mm)",      screen: "416 × 416", img: "watches/epix2.webp",        file: "downloads/AirbusPFD-epix2.prg",        bytes: 143164 },
+      { id: "epix2pro47mm", name: "epix Pro (Gen 2) 47mm",  screen: "416 × 416", img: "watches/epix2pro47mm.webp", file: "downloads/AirbusPFD-epix2pro47mm.prg", bytes: 143180 },
+      { id: "epix2pro42mm", name: "epix Pro (Gen 2) 42mm",  screen: "390 × 390", img: "watches/epix2pro42mm.webp", file: "downloads/AirbusPFD-epix2pro42mm.prg", bytes: 143180 },
+      { id: "epix2pro51mm", name: "epix Pro (Gen 2) 51mm",  screen: "454 × 454", img: "watches/epix2pro51mm.webp", file: "downloads/AirbusPFD-epix2pro51mm.prg", bytes: 143180 },
+      { id: "fenix847mm",   name: "fēnix 8 AMOLED 47/51mm", screen: "454 × 454", img: "watches/fenix847mm.webp",   file: "downloads/AirbusPFD-fenix847mm.prg",   bytes: 145900 },
     ];
 
     const select = document.getElementById("model");
@@ -227,10 +227,14 @@
         btn.removeAttribute("aria-disabled");
         btn.textContent = "Download";
         document.getElementById("specFile").textContent = m.file.split("/").pop();
-        fetch(m.file, { method: "HEAD" }).then(r => {
-          const n = Number(r.headers.get("content-length"));
-          document.getElementById("specSize").textContent = n ? n.toLocaleString("en-GB") + " bytes" : "—";
-        }).catch(() => { document.getElementById("specSize").textContent = "—"; });
+        if (m.bytes != null) {
+          document.getElementById("specSize").textContent = m.bytes.toLocaleString("en-GB") + " bytes";
+        } else {
+          fetch(m.file, { method: "HEAD" }).then(r => {
+            const n = Number(r.headers.get("content-length"));
+            document.getElementById("specSize").textContent = n ? n.toLocaleString("en-GB") + " bytes" : "—";
+          }).catch(() => { document.getElementById("specSize").textContent = "—"; });
+        }
       } else {
         btn.removeAttribute("href");
         btn.setAttribute("aria-disabled", "true");
