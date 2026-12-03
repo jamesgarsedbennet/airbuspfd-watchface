@@ -2,9 +2,7 @@
 
 An Airbus A320-style Primary Flight Display (PFD) watch face for Garmin Connect IQ. It is a sideloaded app, not a Connect IQ Store listing.
 
-This is an unofficial fan project. It is not affiliated with, endorsed by, or connected to Airbus or Garmin. Airbus, Garmin, and other product names are trademarks of their respective owners.
-
-This repository holds the Connect IQ project and the SimWatch download page planned for [watchfaces.simjim.uk](https://watchfaces.simjim.uk/).
+This repository holds the Connect IQ project and the SimWatch download page, which is live at [watchfaces.simjim.uk](https://watchfaces.simjim.uk/).
 
 ## Features
 
@@ -21,25 +19,40 @@ Some Body Battery and sensor values are still placeholders pending fuller API us
 
 ## Supported devices
 
-| Model | Device id | Screen | Status |
-|---|---|---|---|
-| epix Gen 2 | `epix2` | 416×416 | Built |
-| epix Pro 42mm | `epix2pro42mm` | 390×390 | Built |
-| epix Pro 47mm | `epix2pro47mm` | 416×416 | Built |
-| epix Pro 51mm | `epix2pro51mm` | 454×454 | Built |
-| fēnix 8 47mm / 51mm | `fenix847mm` | 454×454 | Built |
-| Forerunner 265 | `fr265` | 416×416 | In the manifest; download the device in SDK Manager before building |
-| Forerunner 965 | `fr965` | 454×454 | In the manifest; download the device in SDK Manager before building |
-| Venu 3 | `venu3` | 454×454 | In the manifest; download the device in SDK Manager before building |
+Twelve device ids are in `manifest.xml` and all of them build with `./build-all.sh` (SDK 9.3.0). Each device needs **its own `.prg`** (for example the Forerunner 165 and the Forerunner 165 Music are separate files).
 
-Ready-to-sideload binaries for the built devices are in `bin/sideload/` (and also in `website/downloads/`).
+**Real-watch testing:** only the **epix Gen 2** has been run on a real watch. Every other model was checked in the Garmin Connect IQ simulator (SDK 9.3.0 / simulator 5.2.0): it launches, draws the tapes, horizon, ladder and bitmaps, shows the low-power view, and stays well inside the memory limit (about 30 kB peak of 123.8 kB). It should work, but it has not been confirmed on real hardware.
+
+| Model | Device id | Screen | Real-watch tested? | Prebuilt file |
+|---|---|---|---|---|
+| epix Gen 2 | `epix2` | 416×416 | **Yes** | `AirbusPFD-epix2.prg` |
+| epix Pro (Gen 2) 42mm | `epix2pro42mm` | 390×390 | No (simulator only) | `AirbusPFD-epix2pro42mm.prg` |
+| epix Pro (Gen 2) 47mm | `epix2pro47mm` | 416×416 | No (simulator only) | `AirbusPFD-epix2pro47mm.prg` |
+| epix Pro (Gen 2) 51mm | `epix2pro51mm` | 454×454 | No (simulator only) | `AirbusPFD-epix2pro51mm.prg` |
+| fēnix 8 47mm / 51mm | `fenix847mm` | 454×454 | No (simulator only) | `AirbusPFD-fenix847mm.prg` |
+| Forerunner 165 | `fr165` | 390×390 | No (simulator only) | `AirbusPFD-fr165.prg` |
+| Forerunner 165 Music | `fr165m` | 390×390 | No (simulator only) | `AirbusPFD-fr165m.prg` |
+| Forerunner 265 (46mm) | `fr265` | 416×416 | No (simulator only) | `AirbusPFD-fr265.prg` |
+| Forerunner 965 | `fr965` | 454×454 | No (simulator only) | `AirbusPFD-fr965.prg` |
+| Venu 3 (45mm) | `venu3` | 454×454 | No (simulator only) | `AirbusPFD-venu3.prg` |
+| vívoactive 5 | `vivoactive5` | 390×390 | No (simulator only) | `AirbusPFD-vivoactive5.prg` |
+| vívoactive 6 | `vivoactive6` | 390×390 | No (simulator only) | `AirbusPFD-vivoactive6.prg` |
+
+Known limitation: on the **vívoactive 5** the three-digit numbers on the two side tapes are clipped slightly, because this watch has no scalable (vector) fonts. Everything else displays normally in the simulator.
+
+Ready-to-sideload binaries are in `bin/sideload/` (and also in `website/downloads/`).
+
+### Developer notes
+
+- Per-device behaviour lives in one view file. Functions marked `(:legacy)` are the original epix Gen 2 versions and are compiled for `epix2` only, so the epix Gen 2 build stays byte-identical to the tested one. Functions marked `(:safe)` are device-adapted copies (guarded Activity fields, font-width fallbacks, tape tick/label spacing) used for every other device. `monkey.jungle` selects them with `excludeAnnotations`.
+- Some devices (vívoactive 5 / 6) have no barometer fields in `Activity.Info`, so those reads are guarded with `has` checks.
 
 ## SDK setup
 
 The project targets **Connect IQ SDK 9.3.0** (simulator 5.2.0).
 
 1. Install [Garmin Connect IQ SDK Manager](https://developer.garmin.com/connect-iq/sdk/).
-2. Install SDK 9.3.0 and the device packages you need (`epix2`, `epix2pro42mm`, `epix2pro47mm`, `epix2pro51mm`, `fenix847mm`, and optionally `fr265`, `fr965`, `venu3`).
+2. Install SDK 9.3.0 and the device packages you need (`epix2`, `epix2pro42mm`, `epix2pro47mm`, `epix2pro51mm`, `fenix847mm`, `fr165`, `fr165m`, `fr265`, `fr965`, `venu3`, `vivoactive5`, `vivoactive6`).
 3. You can also open this folder in VS Code with the Connect IQ extension and build from there.
 4. Keep your developer key **local**. It is not in this repository. Typical location on a Mac:
 
@@ -59,6 +72,8 @@ From the project root:
 # devices that are not downloaded are skipped
 ./build-all.sh
 ```
+
+If a script says `Permission denied`, make it executable once with `chmod +x build.sh build-all.sh`, or run it as `zsh build-all.sh`.
 
 Sideload-ready copies of the last successful builds live in `bin/sideload/` as `AirbusPFD-<device>.prg`. Copy a new build there if you want to keep that folder up to date.
 
@@ -89,6 +104,6 @@ Switch the watch to a different face first, then delete `AirbusPFD.prg` from `GA
 
 ## Website
 
-The `website/` folder is the **SimWatch** download page. It is planned to go live at [https://watchfaces.simjim.uk/](https://watchfaces.simjim.uk/) via GitHub to Cloudflare Pages, the same route as [plates.simjim.uk](https://plates.simjim.uk/). It is **not deployed yet**.
+The `website/` folder is the **SimWatch** download page, live at [https://watchfaces.simjim.uk/](https://watchfaces.simjim.uk/) (served by a Cloudflare Worker with static assets, like [plates.simjim.uk](https://plates.simjim.uk/)).
 
-The page is a free download: pick a watch from the dropdown, then download the matching `.prg`. Source cutouts and `sideload.zip` are deliberately left out of this folder.
+The page is a free download: pick a watch, see whether it has been tested on a real watch, then download the matching `.prg`. `index.html` and `watches.html` are identical. Source cutouts and `sideload.zip` are deliberately left out of this folder.

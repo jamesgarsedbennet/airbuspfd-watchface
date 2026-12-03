@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>SimWatch — Airbus PFD watch face</title>
-  <meta name="description" content="Download the Airbus PFD watch face for your Garmin watch." />
+  <meta name="description" content="Download the Airbus PFD watch face for your Garmin watch: epix, fēnix 8, Forerunner, Venu 3 and vívoactive models." />
   <link rel="icon" href="logo.png" />
   <link rel="stylesheet" href="site-styles.css" />
   <style>
@@ -93,6 +93,27 @@
     .watch-foot { margin-top: 18px; color: var(--muted); font-size: 12px; }
     .watch-foot a { color: var(--sky-2); }
 
+
+    .tested { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 700; line-height: 1.3; border: 1px solid; text-align: left; }
+    .tested.yes { background: rgba(46,180,100,.16); border-color: #2eb464; color: #8df0b5; }
+    .tested.no { background: rgba(240,180,41,.13); border-color: #d9a21f; color: #ffd36b; }
+    .model-line { margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: center; }
+    .model-line strong { font-size: 17px; }
+    .model-note { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: #c9d8e4; text-align: left; background: rgba(58,160,232,.08); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+    .model-note:empty { display: none; }
+    .specs { grid-template-columns: repeat(2, 1fr); }
+    .specs .wide { grid-column: 1 / -1; }
+    .specs .tested { display: inline-flex; margin-top: 4px; color-scheme: dark; }
+    .tested-line { margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: #c9d8e4; text-align: left; background: #0a1824; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+    .tested-line strong { color: #fff; }
+    .chips { margin-top: 16px; text-align: left; }
+    .chips h3 { margin: 0 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; font-weight: 700; }
+    .chip-list { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .chip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; width: 100%; text-align: left; background: #0a1824; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; color: #e8f1f8; cursor: pointer; font: inherit; font-size: 13px; }
+    .chip:hover { border-color: var(--sky); }
+    .chip.on { border-color: var(--sky); background: rgba(58,160,232,.16); }
+    .chip .tested { display: inline-flex; font-size: 11px; padding: 2px 8px; }
+
     @media (max-width: 620px) {
       header { grid-template-columns: auto 1fr; }
       .nav { grid-column: 1 / -1; justify-content: flex-start; }
@@ -124,11 +145,16 @@
     <section class="card watch-card">
       <div class="watch-head">
         <h2>Airbus PFD watch face</h2>
-        <p>Choose your Garmin model to see it and download the matching file.</p>
+        <p>Choose your Garmin model to see it and download the matching file. Each watch has its own file, so check the model name before you download.</p>
       </div>
 
       <div class="stage">
         <img id="watchImg" src="watches/epix2.webp" alt="Airbus PFD watch face on a Garmin epix Gen 2" />
+      </div>
+
+      <div class="model-line">
+        <strong id="modelName">—</strong>
+        <span class="tested" id="modelBadge"></span>
       </div>
 
       <div class="picker">
@@ -138,15 +164,25 @@
         <a class="btn download" id="download" href="#" download>Download</a>
       </div>
 
+      <p class="model-note" id="modelNote"></p>
+
       <div class="specs">
         <div><span>Screen</span><b id="specScreen">—</b></div>
-        <div><span>File</span><b id="specFile">—</b></div>
         <div><span>Size</span><b id="specSize">—</b></div>
+        <div class="wide"><span>File</span><b id="specFile">—</b></div>
+        <div class="wide"><span>Real-watch testing</span><span class="tested" id="specTested" style="text-transform:none;letter-spacing:0;font-size:12px"></span></div>
+      </div>
+
+      <p class="tested-line"><strong>Honest note:</strong> so far only the <strong>epix 2</strong> has been tested on a real watch. Every other model was checked in the Garmin simulator and should work, but it hasn't been on a real wrist yet. Please follow the install steps below carefully, and tell me if something doesn't look right.</p>
+
+      <div class="chips">
+        <h3>Compatible watches</h3>
+        <div class="chip-list" id="chips"></div>
       </div>
 
       <details class="install">
         <summary>How to install</summary>
-        <p class="install-note">Pick your watch above and tap Download. The file saves as <code>AirbusPFD.prg</code>. If your browser renames it (for example <code>AirbusPFD (1).prg</code>), rename it back before copying.</p>
+        <p class="install-note">Pick your watch above and tap Download. Make sure the file name matches your model. The file saves as <code>AirbusPFD.prg</code>. If your browser renames it (for example <code>AirbusPFD (1).prg</code>), rename it back before copying.</p>
 
         <h4>Mac</h4>
         <p class="install-note">macOS can't open a Garmin as a drive by itself, so you'll need the free <a href="https://openmtp.ganeshrvel.com/" target="_blank" rel="noopener">OpenMTP</a> app.</p>
@@ -192,27 +228,66 @@
 
   <script>
     // Add a model here once its build exists. Set file to null for "coming soon".
+    // tested: true only if it has been run on a real watch.
     const MODELS = [
-      { id: "epix2",        name: "epix Gen 2 (47mm)",      screen: "416 × 416", img: "watches/epix2.webp",        file: "downloads/AirbusPFD-epix2.prg",        bytes: 143164 },
-      { id: "epix2pro47mm", name: "epix Pro (Gen 2) 47mm",  screen: "416 × 416", img: "watches/epix2pro47mm.webp", file: "downloads/AirbusPFD-epix2pro47mm.prg", bytes: 143180 },
-      { id: "epix2pro42mm", name: "epix Pro (Gen 2) 42mm",  screen: "390 × 390", img: "watches/epix2pro42mm.webp", file: "downloads/AirbusPFD-epix2pro42mm.prg", bytes: 143180 },
-      { id: "epix2pro51mm", name: "epix Pro (Gen 2) 51mm",  screen: "454 × 454", img: "watches/epix2pro51mm.webp", file: "downloads/AirbusPFD-epix2pro51mm.prg", bytes: 143180 },
-      { id: "fenix847mm",   name: "fēnix 8 AMOLED 47/51mm", screen: "454 × 454", img: "watches/fenix847mm.webp",   file: "downloads/AirbusPFD-fenix847mm.prg",   bytes: 145900 },
+      { id: "epix2",        name: "epix Gen 2 (47mm)",         screen: "416 × 416", img: "watches/epix2.webp",        file: "downloads/AirbusPFD-epix2.prg",        bytes: 143164, tested: true },
+      { id: "epix2pro47mm", name: "epix Pro (Gen 2) 47mm",     screen: "416 × 416", img: "watches/epix2pro47mm.webp", file: "downloads/AirbusPFD-epix2pro47mm.prg", bytes: 143996, tested: false },
+      { id: "epix2pro42mm", name: "epix Pro (Gen 2) 42mm",     screen: "390 × 390", img: "watches/epix2pro42mm.webp", file: "downloads/AirbusPFD-epix2pro42mm.prg", bytes: 143996, tested: false },
+      { id: "epix2pro51mm", name: "epix Pro (Gen 2) 51mm",     screen: "454 × 454", img: "watches/epix2pro51mm.webp", file: "downloads/AirbusPFD-epix2pro51mm.prg", bytes: 143996, tested: false },
+      { id: "fenix847mm",   name: "fēnix 8 AMOLED 47/51mm",    screen: "454 × 454", img: "watches/fenix847mm.webp",   file: "downloads/AirbusPFD-fenix847mm.prg",   bytes: 146716, tested: false },
+      { id: "fr165",        name: "Forerunner 165",            screen: "390 × 390", img: "watches/fr165.webp",        file: "downloads/AirbusPFD-fr165.prg",        bytes: 154124, tested: false,
+        note: "The Forerunner 165 and the Forerunner 165 Music need different files. This one (AirbusPFD-fr165.prg) is for the plain Forerunner 165." },
+      { id: "fr165m",       name: "Forerunner 165 Music",      screen: "390 × 390", img: "watches/fr165m.webp",       file: "downloads/AirbusPFD-fr165m.prg",       bytes: 154124, tested: false,
+        note: "The Forerunner 165 and the Forerunner 165 Music need different files. This one (AirbusPFD-fr165m.prg) is for the Forerunner 165 Music." },
+      { id: "fr265",        name: "Forerunner 265 (46mm)",     screen: "416 × 416", img: "watches/fr265.webp",        file: "downloads/AirbusPFD-fr265.prg",        bytes: 143996, tested: false },
+      { id: "fr965",        name: "Forerunner 965",            screen: "454 × 454", img: "watches/fr965.webp",        file: "downloads/AirbusPFD-fr965.prg",        bytes: 146716, tested: false },
+      { id: "venu3",        name: "Venu 3 (45mm)",             screen: "454 × 454", img: "watches/venu3.webp",        file: "downloads/AirbusPFD-venu3.prg",        bytes: 147516, tested: false },
+      { id: "vivoactive5",  name: "vívoactive 5",              screen: "390 × 390", img: "watches/vivoactive5.webp",  file: "downloads/AirbusPFD-vivoactive5.prg",  bytes: 145724, tested: false,
+        note: "Known limitation: on the vívoactive 5 the three-digit numbers on the two side tapes are clipped slightly, because this watch has no scalable fonts. Everything else displays normally in the simulator." },
+      { id: "vivoactive6",  name: "vívoactive 6",              screen: "390 × 390", img: "watches/vivoactive6.webp",  file: "downloads/AirbusPFD-vivoactive6.prg",  bytes: 143228, tested: false },
     ];
+
+    const TESTED_YES = "✔ Tested on a real watch";
+    const TESTED_NO = "Not yet tested on a real watch (simulator only)";
 
     const select = document.getElementById("model");
     const img = document.getElementById("watchImg");
     const btn = document.getElementById("download");
+    const chips = document.getElementById("chips");
+
+    function kb(bytes) { return (bytes / 1024).toFixed(1) + " KB"; }
+
+    function setBadge(el, m) {
+      el.textContent = m.tested ? TESTED_YES : TESTED_NO;
+      el.className = el.className.replace(/\s*\b(yes|no)\b/g, "") + " " + (m.tested ? "yes" : "no");
+    }
 
     for (const m of MODELS) {
       const o = document.createElement("option");
       o.value = m.id;
-      o.textContent = m.file ? m.name : m.name + " (coming soon)";
+      const label = m.tested ? "✔ tested on a real watch" : "not yet tested";
+      o.textContent = (m.file ? m.name : m.name + " (coming soon)") + " · " + label;
       select.appendChild(o);
+
+      const c = document.createElement("button");
+      c.type = "button";
+      c.className = "chip";
+      c.dataset.id = m.id;
+      const n = document.createElement("span");
+      n.textContent = m.name;
+      const b = document.createElement("span");
+      b.className = "tested";
+      setBadge(b, m);
+      c.appendChild(n);
+      c.appendChild(b);
+      c.addEventListener("click", () => { select.value = m.id; show(m.id); });
+      chips.appendChild(c);
     }
 
     function show(id) {
       const m = MODELS.find(x => x.id === id) || MODELS[0];
+      select.value = m.id;
+      for (const c of chips.children) c.classList.toggle("on", c.dataset.id === m.id);
       if (m.img) {
         img.style.opacity = 0;
         const next = new Image();
@@ -220,6 +295,10 @@
         next.src = m.img;
         img.alt = "Airbus PFD watch face on a Garmin " + m.name;
       }
+      document.getElementById("modelName").textContent = m.name;
+      setBadge(document.getElementById("modelBadge"), m);
+      setBadge(document.getElementById("specTested"), m);
+      document.getElementById("modelNote").textContent = m.note || "";
       document.getElementById("specScreen").textContent = m.screen;
       if (m.file) {
         btn.href = m.file;
@@ -228,11 +307,11 @@
         btn.textContent = "Download";
         document.getElementById("specFile").textContent = m.file.split("/").pop();
         if (m.bytes != null) {
-          document.getElementById("specSize").textContent = m.bytes.toLocaleString("en-GB") + " bytes";
+          document.getElementById("specSize").textContent = kb(m.bytes);
         } else {
           fetch(m.file, { method: "HEAD" }).then(r => {
             const n = Number(r.headers.get("content-length"));
-            document.getElementById("specSize").textContent = n ? n.toLocaleString("en-GB") + " bytes" : "—";
+            document.getElementById("specSize").textContent = n ? kb(n) : "—";
           }).catch(() => { document.getElementById("specSize").textContent = "—"; });
         }
       } else {
