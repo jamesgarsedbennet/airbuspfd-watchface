@@ -99,9 +99,23 @@
     .page-note a { color: var(--sky-2); }
     .social-btns { margin-top: 16px; }
 
-    .info-row { margin: 8px 0 0; }
-    .info-row .btn { width: 100%; font-size: 14px; color: #e8f1f8; border: 1px solid var(--line); background: transparent; }
-    .info-row .btn:hover { border-color: var(--sky); }
+    .info-row { margin: 10px 0 0; display: flex; justify-content: center; }
+    .info-btn {
+      width: auto;
+      gap: 7px;
+      padding: 9px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #062033;
+      background: linear-gradient(180deg, #4db3ff, #1e86d4);
+      border: 1px solid #1577c0;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(30, 134, 212, 0.35);
+      cursor: pointer;
+    }
+    .info-btn:hover { filter: brightness(1.06); }
+    .info-btn:focus-visible { outline: 2px solid #7ec8ff; outline-offset: 3px; }
+    .info-btn svg { width: 16px; height: 16px; display: block; flex-shrink: 0; }
 
     .modal { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 12px; }
     .modal[hidden] { display: none; }
@@ -186,7 +200,14 @@
       </div>
 
       <div class="info-row">
-        <button type="button" class="btn ghost" id="infoBtn" aria-haspopup="dialog" aria-controls="infoModal">Info: what each element shows</button>
+        <button type="button" class="btn info-btn" id="infoBtn" aria-haspopup="dialog" aria-controls="infoModal" aria-label="Info: what each element on the watch face shows">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+            <circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.75"/>
+            <rect x="9.15" y="8.15" width="1.7" height="6.4" rx="0.4" fill="currentColor"/>
+            <circle cx="10" cy="6.15" r="1.1" fill="currentColor"/>
+          </svg>
+          Info
+        </button>
       </div>
 
       <div class="picker">
