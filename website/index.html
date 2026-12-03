@@ -97,6 +97,9 @@
     .model-note:empty { display: none; }
     .page-note { margin: 12px 0 0; font-size: 13px; line-height: 1.45; color: #c9d8e4; text-align: left; }
     .page-note a { color: var(--sky-2); }
+    .dl-count { margin: 6px 0 0; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .dl-count[hidden] { display: none; }
+
     .social-btns { margin-top: 16px; }
 
     .info-row { margin: 10px 0 0; display: flex; justify-content: center; }
@@ -193,6 +196,7 @@
       <div class="watch-head">
         <h2>Airbus PFD watch face</h2>
         <p>Choose your Garmin model to view it and download. Each watch has its own file, so check the model name before you download.</p>
+        <p class="dl-count" id="dlCount" hidden></p>
       </div>
 
       <div class="stage">
@@ -214,7 +218,7 @@
         <label>Your watch
           <select id="model"></select>
         </label>
-        <a class="btn download" id="download" href="#" download>Download</a>
+        <a class="btn download" id="download" href="downloads/AirbusPFD-epix2.prg" download>Download</a>
       </div>
 
       <div class="specs">
@@ -361,6 +365,20 @@
 
     select.addEventListener("change", () => show(select.value));
     show(MODELS[0].id);
+
+    (function () {
+      const el = document.getElementById("dlCount");
+      if (!el) return;
+      fetch("/api/stats", { credentials: "omit" })
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((data) => {
+          const n = Number(data && data.total);
+          if (!Number.isFinite(n) || n < 0) return;
+          el.textContent = n.toLocaleString("en-GB") + " download" + (n === 1 ? "" : "s");
+          el.hidden = false;
+        })
+        .catch(() => { el.hidden = true; });
+    })();
 
     (function () {
       const btn = document.getElementById("infoBtn");

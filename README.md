@@ -104,6 +104,19 @@ Switch the watch to a different face first, then delete `AirbusPFD.prg` from `GA
 
 ## Website
 
-The `website/` folder is the **SimWatch** download page, live at [https://watchfaces.simjim.uk/](https://watchfaces.simjim.uk/) (served by a Cloudflare Worker with static assets, like [plates.simjim.uk](https://plates.simjim.uk/)).
+The `website/` folder is the **SimWatch** download page, live at [https://watchfaces.simjim.uk/](https://watchfaces.simjim.uk/). It is served by the Cloudflare Worker `simwatch` (`worker.js` and `wrangler.toml` in this repo), which also hosts the static assets, like [plates.simjim.uk](https://plates.simjim.uk/).
 
-The page is a free download: pick a watch, see whether it has been tested on a real watch, then download the matching `.prg`. `index.html` and `watches.html` are identical. Source cutouts and `sideload.zip` are deliberately left out of this folder.
+The page is a free download: pick a watch, then download the matching `.prg`. `index.html` and `watches.html` are identical. Source cutouts and `sideload.zip` are deliberately left out of this folder.
+
+The Worker counts each successful download of a `.prg` file (not page views). HEAD requests, obvious bots, and mid-file Range resumes are ignored. Totals and per-model counts live in a Cloudflare D1 database named `simwatch-downloads`. No personal data is stored (no IP addresses).
+
+- The page shows a small total such as “12 downloads”, hidden if the count cannot be loaded.
+- JSON counts: [https://watchfaces.simjim.uk/api/stats](https://watchfaces.simjim.uk/api/stats) — `{ "total": N, "models": { "epix2": n, … } }`.
+
+To reset the counters (for example after a test):
+
+```bash
+npx wrangler d1 execute simwatch-downloads --remote --command "DELETE FROM counts;"
+```
+
+Or in the Cloudflare dashboard: D1 → `simwatch-downloads` → run `DELETE FROM counts;`.
