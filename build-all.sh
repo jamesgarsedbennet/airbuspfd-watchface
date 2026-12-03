@@ -5,7 +5,7 @@ export PATH="/opt/homebrew/opt/openjdk@17/bin:$PATH"
 SDK="$(cat "$HOME/Library/Application Support/Garmin/ConnectIQ/current-sdk.cfg")"
 DEVDIR="$HOME/Library/Application Support/Garmin/ConnectIQ/Devices"
 cd "$(dirname "$0")"
-DEVICES=(epix2 epix2pro42mm epix2pro47mm epix2pro51mm fenix847mm fr265 fr965 venu3)
+DEVICES=(epix2 epix2pro42mm epix2pro47mm epix2pro51mm fenix847mm fr165 fr165m fr265 fr965 venu3 vivoactive5 vivoactive6)
 for d in $DEVICES; do
   if [ ! -d "$DEVDIR/$d" ]; then echo "SKIP $d (not downloaded in SDK Manager)"; continue; fi
   mkdir -p "bin/$d"

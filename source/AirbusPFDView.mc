@@ -73,7 +73,7 @@ class AirbusPFDView extends WatchUi.WatchFace {
         loadIconBitmaps();
     }
 
-    function chooseSmallFont(dc) {
+    (:legacy) function chooseSmallFont(dc) {
         mSmallFont = Graphics.FONT_XTINY;
         var limit = (31 * mH / 416.0 + 0.999).toNumber();
         var h = dc.getFontHeight(Graphics.FONT_XTINY);
@@ -135,7 +135,7 @@ class AirbusPFDView extends WatchUi.WatchFace {
     }
 
     // Prefer tight glyph height when the font reports extra leading.
-    function timeVisualHeight(dc, font, isVector) {
+    (:legacy) function timeVisualHeight(dc, font, isVector) {
         var h = dc.getFontHeight(font);
         if (dc has :getTextDimensions) {
             var dim = dc.getTextDimensions("08:08", font);
@@ -253,7 +253,7 @@ class AirbusPFDView extends WatchUi.WatchFace {
     }
 
     // Sit the time as low as allowed (just above the 10 labels) for this font.
-    function timeYForFont(dc, font, isVector) {
+    (:legacy) function timeYForFont(dc, font, isVector) {
         var h = timeVisualHeight(dc, font, isVector);
         return (timeSlotBottom(dc) - h / 2.0).toNumber();
     }
@@ -668,7 +668,7 @@ class AirbusPFDView extends WatchUi.WatchFace {
 
     // Sea-level pressure (QNH) in hPa. Uses the device's mean sea level value,
     // else reduces ambient pressure to sea level with altitude; null if neither.
-    function getQnhHpa() {
+    (:legacy) function getQnhHpa() {
         var info = Activity.getActivityInfo();
         var amb = null;
         var altM = null;
@@ -1162,7 +1162,7 @@ class AirbusPFDView extends WatchUi.WatchFace {
     }
 
     // Left tape: heart rate (bpm), 4 mockup px per bpm, moving with the value.
-    function drawHrTape(dc, hr) {
+    (:legacy) function drawHrTape(dc, hr) {
         var x1 = 118;
         var x2 = 232;
         var y1 = 262;
@@ -1254,7 +1254,7 @@ class AirbusPFDView extends WatchUi.WatchFace {
         }
     }
 
-    function drawAltTape(dc, alt) {
+    (:legacy) function drawAltTape(dc, alt) {
         var x1 = 775;
         var x2 = 905;
         var y1 = 262;
@@ -1596,5 +1596,288 @@ class AirbusPFDView extends WatchUi.WatchFace {
         dc.drawLine(acx + sx(125), acy, acx + sx(125), acy + sy(35));
 
         drawTimeText(dc, acx, timeCenterY(dc) + oy, 0x00C000);
+    }
+
+    // Same as getQnhHpa, but for devices whose Activity.Info lacks the
+    // pressure fields (e.g. vivoactive 5/6, which have no barometer): reading
+    // a missing field raises "Symbol Not Found". epix2 keeps the legacy copy
+    // above so its build stays byte-identical (see monkey.jungle).
+    (:safe) function getQnhHpa() {
+        var info = Activity.getActivityInfo();
+        var amb = null;
+        var altM = null;
+        if (info != null) {
+            if ((info has :meanSeaLevelPressure) && info.meanSeaLevelPressure != null) {
+                return (info.meanSeaLevelPressure / 100.0 + 0.5).toNumber();
+            }
+            if (info has :ambientPressure) {
+                amb = info.ambientPressure;
+            }
+            if (info has :altitude) {
+                altM = info.altitude;
+            }
+        }
+        if (amb == null && (Toybox has :SensorHistory) && (SensorHistory has :getPressureHistory)) {
+            amb = newestSample(SensorHistory.getPressureHistory({:period => 1, :order => SensorHistory.ORDER_NEWEST_FIRST}));
+        }
+        if (altM == null && (Toybox has :SensorHistory) && (SensorHistory has :getElevationHistory)) {
+            altM = newestSample(SensorHistory.getElevationHistory({:period => 1, :order => SensorHistory.ORDER_NEWEST_FIRST}));
+        }
+        if (amb != null && altM != null) {
+            var q = amb * Math.pow(1.0 - 0.0065 * altM / 288.15, -5.25588) / 100.0;
+            if (q > 870 && q < 1090) {
+                return (q + 0.5).toNumber();
+            }
+        }
+        return null;
+    }
+
+    // ---- Device-adapted copies (jungle excludes these on epix2 so it stays byte-identical) ----
+    (:safe) function chooseSmallFont(dc) {
+        mSmallFont = Graphics.FONT_XTINY;
+        var limit = (31 * mH / 416.0 + 0.999).toNumber();
+        var wlimit = (48 * mW / 416.0 + 0.999).toNumber();
+        var h = dc.getFontHeight(Graphics.FONT_XTINY);
+        var w = dc.getTextWidthInPixels("4400", Graphics.FONT_XTINY);
+        if ((h <= limit + 1 && w <= wlimit + 3) || !(Graphics has :getVectorFont)) {
+            return;
+        }
+        var size = limit;
+        while (size >= 16) {
+            var vf = Graphics.getVectorFont({:face => ["RobotoCondensedBold", "BionicBold", "Swiss721Bold", "RobotoRegular"], :size => size});
+            if (vf != null && dc.getFontHeight(vf) <= limit && dc.getTextWidthInPixels("4400", vf) <= wlimit) {
+                mSmallFont = vf;
+                if (DEBUG_BOUNDS) {
+                    System.println("SMALLFONT xtinyH=" + h + " limit=" + limit + " vector size=" + size + " h=" + dc.getFontHeight(vf));
+                }
+                return;
+            }
+            size -= 1;
+        }
+    }
+
+    (:safe) function timeVisualHeight(dc, font, isVector) {
+        var h = dc.getFontHeight(font);
+        if (dc has :getTextDimensions) {
+            var dim = dc.getTextDimensions("08:08", font);
+            if (dim != null && dim.size() > 1 && dim[1] > 0 && dim[1] < h) {
+                h = dim[1];
+            }
+        }
+        if (isVector) {
+            return h;
+        }
+        var v = (h * 0.58).toNumber();
+        if (v < 16) {
+            v = h;
+        }
+        return v;
+    }
+
+    (:safe) function timeYForFont(dc, font, isVector) {
+        var h = timeVisualHeight(dc, font, isVector);
+        var bottom = timeSlotBottom(dc);
+        if (!isVector) {
+            // Number fonts have no descender room: keep the ink (plus 2 px
+            // outline) clear of the "10" pitch labels' real ink top.
+            var lb = (timePitch10Y() - 0.30 * dc.getFontHeight(mSmallFont) - 5).toNumber();
+            if (lb < bottom) {
+                bottom = lb;
+            }
+        }
+        return (bottom - h / 2.0).toNumber();
+    }
+
+    (:safe) function drawHrTape(dc, hr) {
+        var x1 = 118;
+        var x2 = 232;
+        var y1 = 262;
+        var y2 = 738;
+        var mid = 497;
+        var rest = getRestingHr();
+        var zones = getHrZoneBounds();
+        var z4 = zones[0];
+        var z5 = zones[1];
+        var v = (hr != null) ? hr : rest;
+        if (v < 40) {
+            v = 40;
+        }
+        if (v > 200) {
+            v = 200;
+        }
+        setC(dc, C_TAPE);
+        rectF(dc, x1, y1, x2, y2);
+
+        clip(dc, x1, y1, x2 + 1, y2);
+        var tickX = x2 - 22;
+        var labX = x1 + 10;
+        var needX = labX + dc.getTextWidthInPixels("000", mSmallFont) * 1024.0 / mW + 6;
+        if (needX - tickX > 20) {
+            labX = x1 + 2;
+            tickX = needX - 8;
+            if (tickX > x2 - 8) {
+                tickX = x2 - 8;
+            }
+        }
+        dc.setPenWidth(2);
+        var base = (v / 10) * 10;
+        for (var k = base - 70; k <= base + 70; k += 10) {
+            if (k < 0) {
+                continue;
+            }
+            var y = mid - (k - v) * 4;
+            setC(dc, Graphics.COLOR_WHITE);
+            ln(dc, tickX, y, x2, y);
+            if (k % 20 == 0 && y >= y1 + 28 && y <= y2 - 28) {
+                txt(dc, labX, y, mSmallFont, k.format("%d"), Graphics.TEXT_JUSTIFY_LEFT);
+            }
+        }
+        // Solid orange strip for zone 4, red/black barber pole for zone 5 and above
+        var yZ4 = mid - (z4 - v) * 4;
+        var yMax = mid - (z5 - v) * 4;
+        setC(dc, C_AMBER);
+        rectF(dc, x2 - 16, yMax, x2 - 2, yZ4);
+        var n = 0;
+        for (var yb = yMax - 13; yb > y1 - 13; yb -= 13) {
+            setC(dc, n % 2 == 0 ? C_RED : Graphics.COLOR_BLACK);
+            rectF(dc, x2 - 16, yb, x2 - 2, yb + 13);
+            n += 1;
+        }
+        // Amber/black band from resting HR downwards
+        var yRest = mid - (rest - v) * 4;
+        n = 0;
+        for (var yo = yRest; yo < y2; yo += 11) {
+            setC(dc, n % 2 == 0 ? C_AMBER : Graphics.COLOR_BLACK);
+            rectF(dc, x2 - 16, yo, x2 - 2, yo + 11);
+            n += 1;
+        }
+        dc.clearClip();
+
+        // Amber bracket at resting HR (only while it is on the tape)
+        if (yRest > y1 && yRest < y2) {
+            var yEnd = (yRest + 53 < y2) ? yRest + 53 : y2;
+            setC(dc, C_AMBER);
+            dc.setPenWidth(2);
+            ln(dc, x2 + 6, yRest, x2 + 6, yEnd);
+            ln(dc, x2, yRest, x2 + 6, yRest);
+        }
+
+        // White right edge
+        setC(dc, Graphics.COLOR_WHITE);
+        dc.setPenWidth(2);
+        ln(dc, x2, y1, x2, y2);
+
+        // Current HR index: yellow line + blue triangle
+        setC(dc, C_YELLOW);
+        dc.setPenWidth(3);
+        ln(dc, 180, mid, 248, mid);
+        ln(dc, 95, mid, 113, mid);
+        dc.setPenWidth(2);
+        poly(dc, [[233, mid], [253, mid - 12], [253, mid + 12]], null, C_BLUE);
+
+        // Heart icon just below the tape, shifted left of centre to clear the date.
+        if (mHeartBmp != null) {
+            var hGap = 3;
+            var hx = sx(166);
+            var hy = sy(y2) + hGap + mHeartBmp.getHeight() / 2;
+            drawIconAt(dc, mHeartBmp, hx, hy, "heart icon");
+            if (DEBUG_BOUNDS) {
+                var iconTop = sy(y2) + hGap;
+                var iconBot = iconTop + mHeartBmp.getHeight();
+                var dateTop = sy(785) - 8;
+                System.println("GAP tape->heart=" + hGap + " heart->date=" + (dateTop - iconBot) + " heart " + hx + "," + hy);
+            }
+        }
+    }
+
+    (:safe) function drawAltTape(dc, alt) {
+        var x1 = 775;
+        var x2 = 905;
+        var y1 = 262;
+        var y2 = 738;
+        var mid = 497;
+        var a = (alt != null) ? alt : 0;
+        // Taller, slightly wider readout so the digits have padding on all sides.
+        var boxY1 = 440;
+        var boxY2 = 554;
+        var bx1 = 756;
+        var bx2 = x2;
+        var pxPer100 = 86;
+
+        setC(dc, C_TAPE);
+        rectF(dc, x1, y1, x2, y2);
+
+        // Scrolling tape: 0.86 mockup px per unit (~35 device px per 100) so
+        // graduation labels are not packed against each other.
+        var labelPad = 42;
+        clip(dc, x1, y1, x2, y2);
+        var tickX = x2 - 24;
+        var labX = x1 + 8;
+        var needX = labX + dc.getTextWidthInPixels("000", mSmallFont) * 1024.0 / mW + 6;
+        if (needX - tickX > 20) {
+            labX = x1 + 2;
+            tickX = needX - 8;
+            if (tickX > x2 - 8) {
+                tickX = x2 - 8;
+            }
+        }
+        setC(dc, Graphics.COLOR_WHITE);
+        dc.setPenWidth(2);
+        var base = (a / 100.0).toNumber() * 100;
+        for (var k = base - 500; k <= base + 500; k += 100) {
+            var y = mid - ((k - a) * pxPer100) / 100;
+            if (y < y1 - 8 || y > y2 + 8) {
+                continue;
+            }
+            ln(dc, tickX, y, x2, y);
+            if (y >= y1 + labelPad && y <= y2 - labelPad && (y < boxY1 - 16 || y > boxY2 + 16)) {
+                txt(dc, labX, y, mSmallFont, k.format("%d"), Graphics.TEXT_JUSTIFY_LEFT);
+            }
+        }
+        dc.clearClip();
+
+        // Magenta target diamond + yellow reference line
+        dc.setPenWidth(2);
+        diamond(dc, 740, mid, 14, null, C_MAGENTA);
+        setC(dc, C_YELLOW);
+        dc.setPenWidth(3);
+        ln(dc, 755, mid, 765, mid);
+
+        // Readout box sits over the tape centre and stops at the tape's right edge
+        // so it cannot collide with the Body Battery scale.
+        setC(dc, Graphics.COLOR_BLACK);
+        rectF(dc, bx1, boxY1, bx2, boxY2);
+        setC(dc, C_YELLOW);
+        dc.setPenWidth(2);
+        rectO(dc, bx1, boxY1, bx2, boxY2);
+        setC(dc, C_GREEN);
+        var s = (alt != null) ? alt.format("%d") : "---";
+        var maxW = sx(bx2) - sx(bx1) - 16;
+        var maxH = sy(boxY2) - sy(boxY1) - 14;
+        var font = Graphics.FONT_TINY;
+        if (dc.getTextWidthInPixels(s, Graphics.FONT_SMALL) <= maxW && dc.getFontHeight(Graphics.FONT_SMALL) <= maxH) {
+            font = Graphics.FONT_SMALL;
+        } else if (dc.getTextWidthInPixels(s, font) > maxW) {
+            font = mSmallFont;
+        }
+        txt(dc, (bx1 + bx2) / 2, mid, font, s, Graphics.TEXT_JUSTIFY_CENTER);
+        if (DEBUG_BOUNDS) {
+            System.println("alt fontH=" + dc.getFontHeight(font) + " boxH=" + (sy(boxY2) - sy(boxY1)) + " textW=" + dc.getTextWidthInPixels(s, font) + " boxW=" + (sx(bx2) - sx(bx1)) + " tapeW=" + (sx(x2) - sx(x1)) + " w4400=" + dc.getTextWidthInPixels("4400", mSmallFont));
+            chkBox("alt readout", sx(bx1), sy(boxY1), sx(bx2), sy(boxY2));
+        }
+
+        // Mountain icon just below the tape, shifted right of centre to clear QNH.
+        if (mMtnBmp != null) {
+            var mGap = 3;
+            var mx = sx(863);
+            var my = sy(y2) + mGap + mMtnBmp.getHeight() / 2;
+            drawIconAt(dc, mMtnBmp, mx, my, "mountain icon");
+            if (DEBUG_BOUNDS) {
+                var iconTop = sy(y2) + mGap;
+                var iconBot = iconTop + mMtnBmp.getHeight();
+                var qnhTop = sy(815) - 8;
+                System.println("GAP tape->mountain=" + mGap + " mountain->qnh=" + (qnhTop - iconBot) + " mountain " + mx + "," + my);
+            }
+        }
     }
 }
