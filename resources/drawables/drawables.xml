@@ -1,0 +1,6 @@
+<drawables>
+    <bitmap id="LauncherIcon" filename="launcher_icon.png" />
+    <bitmap id="TitleImage" filename="title.png" dithering="none" automaticPalette="false" packingFormat="png" />
+    <bitmap id="HeartIcon" filename="heart.png" dithering="none" automaticPalette="false" packingFormat="png" />
+    <bitmap id="MountainIcon" filename="mountain.png" dithering="none" automaticPalette="false" packingFormat="png" />
+</drawables>

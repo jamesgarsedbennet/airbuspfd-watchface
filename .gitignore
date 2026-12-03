@@ -1,0 +1,18 @@
+# Developer keys — keep these local, never commit them
+*.der
+*.pem
+developer_key*
+
+# macOS
+.DS_Store
+._*
+
+# Connect IQ build output, except the ready-to-sideload binaries
+/bin/*
+!/bin/sideload/
+!/bin/sideload/**
+
+# Editor / OS junk
+*.swp
+*~
+Thumbs.db

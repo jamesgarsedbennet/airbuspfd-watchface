@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SimWatch — Airbus PFD watch face</title>
+  <meta name="description" content="Download the Airbus PFD watch face for your Garmin watch." />
+  <link rel="icon" href="logo.png" />
+  <link rel="stylesheet" href="site-styles.css" />
+  <style>
+    .nav { display: flex; gap: 8px; justify-content: flex-end; }
+    .nav a { padding: 9px 16px; font-size: 14px; }
+    .nav a.on { background: rgba(58,160,232,.18); border-color: var(--sky); color: #fff; }
+
+    .watch-card {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 22px 24px 26px;
+      text-align: center;
+    }
+    .watch-head h2 { margin: 0; font-size: 24px; letter-spacing: .3px; }
+    .watch-head p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+
+    .stage {
+      margin: 18px auto 6px;
+      height: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stage img {
+      max-height: 100%;
+      max-width: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 24px 36px rgba(0,0,0,.55));
+      transition: opacity .18s ease;
+    }
+
+    .picker {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: end;
+      margin-top: 14px;
+      text-align: left;
+    }
+    .picker label { margin: 0; font-size: 12px; }
+    .picker select { width: 100%; font-size: 16px; padding: 12px 12px; }
+    .download {
+      background: linear-gradient(180deg, #4db3ff, #1e86d4);
+      color: #062033;
+      padding: 12px 26px;
+      font-size: 16px;
+      white-space: nowrap;
+    }
+    .download:hover { filter: brightness(1.06); }
+    .download[aria-disabled="true"] {
+      background: #23384a;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .specs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .specs div {
+      background: #0a1824;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .specs span { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+    .specs b { display: block; font-size: 14px; margin-top: 2px; }
+
+    details.install {
+      margin-top: 16px;
+      text-align: left;
+      background: #0a1824;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    details.install summary { cursor: pointer; color: var(--sky-2); font-weight: 700; }
+    details.install ol { margin: 8px 0 2px 18px; padding: 0; }
+    details.install code { color: var(--gold); }
+
+    .watch-foot { margin-top: 18px; color: var(--muted); font-size: 12px; }
+    .watch-foot a { color: var(--sky-2); }
+
+    @media (max-width: 620px) {
+      header { grid-template-columns: auto 1fr; }
+      .nav { grid-column: 1 / -1; justify-content: flex-start; }
+      .stage { height: 400px; }
+      .picker { grid-template-columns: 1fr; }
+      .specs { grid-template-columns: 1fr; }
+    }
+  </style>
+  <style>.btn.ghost,.btn.ghost:visited{color:#e8f1f8}.install h4{margin:16px 0 6px;color:#7ec8ff;font-size:15px}.install-note{margin:8px 0;color:#c9d8e4;font-size:14px;line-height:1.5}.install-note a,.install li a{color:#7ec8ff}#specFile{font-size:12px;word-break:break-all}</style>
+</head>
+<body>
+  <div class="page-bg"></div>
+  <div class="skyline"></div>
+  <div class="app">
+    <header>
+      <div class="logo-wrap">
+        <img src="logo.png" alt="Sim Jim logo" />
+      </div>
+      <div class="brand">
+        <h1>Sim<span>Watch</span></h1>
+        <p>Airbus PFD watch face for Garmin. Pick your watch, download the file.</p>
+      </div>
+      <nav class="nav">
+        <a class="btn ghost" href="https://plates.simjim.uk/">Panels</a>
+        <a class="btn ghost on" href="watches.html">Watches</a>
+      </nav>
+    </header>
+
+    <section class="card watch-card">
+      <div class="watch-head">
+        <h2>Airbus PFD watch face</h2>
+        <p>Choose your Garmin model to see it and download the matching file.</p>
+      </div>
+
+      <div class="stage">
+        <img id="watchImg" src="watches/epix2.webp" alt="Airbus PFD watch face on a Garmin epix Gen 2" />
+      </div>
+
+      <div class="picker">
+        <label>Your watch
+          <select id="model"></select>
+        </label>
+        <a class="btn download" id="download" href="#" download>Download</a>
+      </div>
+
+      <div class="specs">
+        <div><span>Screen</span><b id="specScreen">—</b></div>
+        <div><span>File</span><b id="specFile">—</b></div>
+        <div><span>Size</span><b id="specSize">—</b></div>
+      </div>
+
+      <details class="install">
+        <summary>How to install</summary>
+        <p class="install-note">Pick your watch above and tap Download. The file saves as <code>AirbusPFD.prg</code>. If your browser renames it (for example <code>AirbusPFD (1).prg</code>), rename it back before copying.</p>
+
+        <h4>Mac</h4>
+        <p class="install-note">macOS can't open a Garmin as a drive by itself, so you'll need the free <a href="https://openmtp.ganeshrvel.com/" target="_blank" rel="noopener">OpenMTP</a> app.</p>
+        <ol>
+          <li>Download and install <a href="https://openmtp.ganeshrvel.com/" target="_blank" rel="noopener">OpenMTP</a>.</li>
+          <li>Quit Garmin Express and Google Drive if they're open, because they can stop OpenMTP from seeing the watch.</li>
+          <li>Connect the watch with its USB cable, then open OpenMTP.</li>
+          <li>Your Mac's files are on the left and the watch is on the right. On the watch side, open <code>GARMIN</code>, then <code>APPS</code>.</li>
+          <li>Drag <code>AirbusPFD.prg</code> from your Downloads folder on the left into <code>APPS</code> on the right.</li>
+          <li>Wait for the copy to finish, quit OpenMTP, then unplug the watch.</li>
+        </ol>
+
+        <h4>Windows</h4>
+        <ol>
+          <li>Connect the watch with its USB cable.</li>
+          <li>Open File Explorer. Under This PC, click your watch, then <code>Internal Storage</code>.</li>
+          <li>Open <code>GARMIN</code>, then <code>APPS</code>.</li>
+          <li>Drag <code>AirbusPFD.prg</code> from your Downloads folder into <code>APPS</code>.</li>
+          <li>Wait for the copy to finish, then unplug the watch.</li>
+        </ol>
+
+        <h4>On the watch</h4>
+        <ol>
+          <li>Hold the middle-left button (MENU), go to Watch Face, and scroll to <strong>AirbusPFD</strong>.</li>
+          <li>Press START to apply it.</li>
+        </ol>
+
+        <h4>To remove it</h4>
+        <ol>
+          <li>Switch the watch to a different face first.</li>
+          <li>Connect it as above, open <code>GARMIN</code>, then <code>APPS</code>, and delete <code>AirbusPFD.prg</code>.</li>
+          <li>Unplug the watch. Nothing else was installed, so that's it.</li>
+        </ol>
+      </details>
+
+      <p class="watch-foot">
+        <a href="https://www.instagram.com/sim_jim_uk/" target="_blank" rel="noopener">Instagram @sim_jim_uk</a>
+        ·
+        <a href="https://github.com/jamesgarsedbennet/airbuspfd-watchface" target="_blank" rel="noopener">Source on GitHub</a>
+      </p>
+    </section>
+  </div>
+
+  <script>
+    // Add a model here once its build exists. Set file to null for "coming soon".
+    const MODELS = [
+      { id: "epix2",        name: "epix Gen 2 (47mm)",      screen: "416 × 416", img: "watches/epix2.webp",        file: "downloads/AirbusPFD-epix2.prg" },
+      { id: "epix2pro47mm", name: "epix Pro (Gen 2) 47mm",  screen: "416 × 416", img: "watches/epix2pro47mm.webp", file: "downloads/AirbusPFD-epix2pro47mm.prg" },
+      { id: "epix2pro42mm", name: "epix Pro (Gen 2) 42mm",  screen: "390 × 390", img: "watches/epix2pro42mm.webp", file: "downloads/AirbusPFD-epix2pro42mm.prg" },
+      { id: "epix2pro51mm", name: "epix Pro (Gen 2) 51mm",  screen: "454 × 454", img: "watches/epix2pro51mm.webp", file: "downloads/AirbusPFD-epix2pro51mm.prg" },
+      { id: "fenix847mm",   name: "fēnix 8 AMOLED 47/51mm", screen: "454 × 454", img: "watches/fenix847mm.webp",   file: "downloads/AirbusPFD-fenix847mm.prg" },
+    ];
+
+    const select = document.getElementById("model");
+    const img = document.getElementById("watchImg");
+    const btn = document.getElementById("download");
+
+    for (const m of MODELS) {
+      const o = document.createElement("option");
+      o.value = m.id;
+      o.textContent = m.file ? m.name : m.name + " (coming soon)";
+      select.appendChild(o);
+    }
+
+    function show(id) {
+      const m = MODELS.find(x => x.id === id) || MODELS[0];
+      if (m.img) {
+        img.style.opacity = 0;
+        const next = new Image();
+        next.onload = () => { img.src = next.src; img.style.opacity = 1; };
+        next.src = m.img;
+        img.alt = "Airbus PFD watch face on a Garmin " + m.name;
+      }
+      document.getElementById("specScreen").textContent = m.screen;
+      if (m.file) {
+        btn.href = m.file;
+        btn.setAttribute("download", "AirbusPFD.prg");
+        btn.removeAttribute("aria-disabled");
+        btn.textContent = "Download";
+        document.getElementById("specFile").textContent = m.file.split("/").pop();
+        fetch(m.file, { method: "HEAD" }).then(r => {
+          const n = Number(r.headers.get("content-length"));
+          document.getElementById("specSize").textContent = n ? n.toLocaleString("en-GB") + " bytes" : "—";
+        }).catch(() => { document.getElementById("specSize").textContent = "—"; });
+      } else {
+        btn.removeAttribute("href");
+        btn.setAttribute("aria-disabled", "true");
+        btn.textContent = "Coming soon";
+        document.getElementById("specFile").textContent = "Not built yet";
+        document.getElementById("specSize").textContent = "—";
+      }
+    }
+
+    select.addEventListener("change", () => show(select.value));
+    show(MODELS[0].id);
+  </script>
+</body>
+</html>
